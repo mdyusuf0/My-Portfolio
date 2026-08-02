@@ -144,15 +144,11 @@ export const GALLERY_TEXTURES_VERSIONED = [
     'przyciskdotylukartki',
     // Tech stack logos
     'csslogo',
-    'elementorlogo',
     'firebaselogo',
     'htmllogo',
     'jslogo',
-    'netlifylogo',
-    'phplogo',
     'reactlogo',
     'tailwindlogo',
-    'wordpresslogo',
 ];
 
 export const GALLERY_TEXTURES = [

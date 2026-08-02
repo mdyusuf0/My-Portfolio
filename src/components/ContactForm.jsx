@@ -199,10 +199,10 @@ export default function ContactForm() {
           className="form-input"
         >
           <option value="Web Development">Web Development</option>
-          <option value="WordPress Development">WordPress Development</option>
+          <option value="Java & Spring Boot Backend">Java & Spring Boot Backend</option>
           <option value="React Frontend">React Frontend</option>
-          <option value="Digital Platform / Product">Digital Platform / Product</option>
-          <option value="SEO Optimization">SEO Optimization</option>
+          <option value="Full-Stack MERN App">Full-Stack MERN App</option>
+          <option value="Python & AI / Automation">Python & AI / Automation</option>
         </select>
       </div>
 
