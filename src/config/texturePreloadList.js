@@ -274,16 +274,16 @@ export const STUDIO_TEXTURES = [
 // COMBINED EXPORTS
 // ============================================
 
-// Critical Stage 1 textures for instant Home Screen entrance display
+// Critical Stage 1 textures for instant Home Screen & Corridor display
 export const PRELOAD_INITIAL = [
     ...ENTRANCE_TEXTURES,
+    ...CORRIDOR_TEXTURES,
     ...UI_TEXTURES,
     ...IMAGE_ASSETS,
 ];
 
 // Stage 2 deferred textures loaded in background after home screen opens
 export const PRELOAD_DEFERRED_DREI = [
-    ...CORRIDOR_TEXTURES,
     ...GALLERY_TEXTURES,
     ...CONTACT_TEXTURES,
 ];
