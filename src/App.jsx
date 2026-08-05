@@ -20,12 +20,9 @@ const Experience = lazy(() => import('./components/canvas/Experience'));
 import './styles/main.scss';
 
 import { 
-  ENTRANCE_TEXTURES, 
-  CORRIDOR_TEXTURES, 
-  UI_TEXTURES,
-  PRELOAD_ALL, 
-  PRELOAD_LOADER,
-  ABOUT_TEXTURES,
+  PRELOAD_INITIAL, 
+  PRELOAD_DEFERRED_DREI,
+  PRELOAD_DEFERRED_LOADER,
   IMAGE_ASSETS,
   filterTexturesByDevice
 } from './config/texturePreloadList';
@@ -46,21 +43,10 @@ const isLowEnd = isMobileDevice || isWeakCPU || isLowRAM || isSmallScreen;
 
 const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 
-// Trigger Three.js preloads at module level (as standard for Drei)
-if (isLowEnd) {
-  const CORE_TEXTURES = [...ENTRANCE_TEXTURES, ...CORRIDOR_TEXTURES, ...UI_TEXTURES, ...IMAGE_ASSETS];
-  const filteredCore = filterTexturesByDevice(CORE_TEXTURES, supportsHover);
-  const filteredAbout = filterTexturesByDevice(ABOUT_TEXTURES, supportsHover);
-
-  filteredCore.forEach(path => useTexture.preload(path));
-  filteredAbout.forEach(path => useLoader.preload(TextureLoader, path));
-} else {
-  const filteredAll = filterTexturesByDevice(PRELOAD_ALL, supportsHover);
-  const filteredLoader = filterTexturesByDevice(PRELOAD_LOADER, supportsHover);
-  
-  filteredAll.forEach(path => useTexture.preload(path));
-  filteredLoader.forEach(path => useLoader.preload(TextureLoader, path));
-}
+// Stage 1: Ultra-fast initial preload (Entrance & UI textures ONLY, ~25 lightweight files)
+// Home screen facade displays almost instantly (<1 second)
+const initialTextures = filterTexturesByDevice(PRELOAD_INITIAL, supportsHover);
+initialTextures.forEach(path => useTexture.preload(path));
 
 // Helper component to handle global audio enable on interaction
 const GlobalAudioEnabler = () => {
@@ -108,6 +94,32 @@ function AppContent() {
       setSceneReady(true);
     });
   }, []);
+
+  // Stage 2: Background progressive preloading of room textures after Home Screen is displayed
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    const timer = setTimeout(() => {
+      const deferredDrei = filterTexturesByDevice(PRELOAD_DEFERRED_DREI, supportsHover);
+      const deferredLoader = filterTexturesByDevice(PRELOAD_DEFERRED_LOADER, supportsHover);
+
+      let idx = 0;
+      const batchSize = 8;
+      const loadNextBatch = () => {
+        if (idx < deferredDrei.length) {
+          const chunk = deferredDrei.slice(idx, idx + batchSize);
+          chunk.forEach(path => useTexture.preload(path));
+          idx += batchSize;
+          setTimeout(loadNextBatch, 80);
+        } else {
+          deferredLoader.forEach(path => useLoader.preload(TextureLoader, path));
+        }
+      };
+      loadNextBatch();
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [isLoaded]);
 
   return (
     <AudioProvider>

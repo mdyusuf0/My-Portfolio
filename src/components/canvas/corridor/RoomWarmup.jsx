@@ -28,7 +28,7 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
     // Wait for rooms to render a few frames, then compile and unmount
     const warmupStart = useRef(performance.now());
 
-    // Safety fallback timer: Guarantee warmup completes within 2.5 seconds max
+    // Safety fallback timer: Guarantee warmup completes within 300ms max for instant home screen load
     useEffect(() => {
         const safetyTimer = setTimeout(() => {
             if (!completeFired.current) {
@@ -36,7 +36,7 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
                 setIsDone(true);
                 onWarmupComplete?.();
             }
-        }, 2500);
+        }, 300);
 
         return () => clearTimeout(safetyTimer);
     }, [onWarmupComplete]);
@@ -49,8 +49,8 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
 
         frameCount.current++;
 
-        // For low tier, we skip warmup, but still wait 1 frame for entrance to mount
-        const targetFrames = isLowTier ? 1 : 3;
+        // Finish warmup in 1 frame for instant entrance presentation
+        const targetFrames = 1;
 
         if (frameCount.current >= targetFrames) {
             completeFired.current = true;
